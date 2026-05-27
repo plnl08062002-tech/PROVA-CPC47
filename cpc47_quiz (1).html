@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Prova — CPC 47</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0F4F8;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px}
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.10);padding:28px 28px 24px;width:100%;max-width:640px}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #E2E8F0}
+.logo{width:40px;height:40px;background:#1A3C5E;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.logo span{color:#F0A500;font-weight:700;font-size:13px}
+.header-text h1{font-size:15px;font-weight:600;color:#1A1A2E;margin:0}
+.header-text p{font-size:12px;color:#64748B;margin:0}
+.prog-bar{height:5px;background:#E2E8F0;border-radius:3px;margin-bottom:20px}
+.prog-fill{height:5px;background:#2F7FC1;border-radius:3px;transition:width .4s}
+.status{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.3px}
+.badge-easy{background:#D1FAE5;color:#065F46}
+.badge-med{background:#FEF3C7;color:#92400E}
+.badge-hard{background:#FEE2E2;color:#991B1B}
+.q-num{font-size:12px;color:#94A3B8}
+.q-title{font-size:15px;font-weight:500;color:#1A1A2E;line-height:1.55;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover:not(.disabled){border-color:#93C5FD;background:#EFF6FF}
+.opt.correct{border-color:#059669;background:#D1FAE5;pointer-events:none}
+.opt.wrong{border-color:#DC2626;background:#FEE2E2;pointer-events:none}
+.opt.reveal-correct{border-color:#059669;background:#D1FAE5;pointer-events:none}
+.opt.disabled{pointer-events:none;opacity:.85}
+.opt-letter{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;background:#F1F5F9;color:#64748B;border:1.5px solid #E2E8F0}
+.opt.correct .opt-letter,.opt.reveal-correct .opt-letter{background:#059669;color:#fff;border-color:#059669}
+.opt.wrong .opt-letter{background:#DC2626;color:#fff;border-color:#DC2626}
+.opt-text{font-size:13.5px;color:#1A1A2E;line-height:1.4}
+.feedback{padding:11px 14px;border-radius:10px;font-size:12.5px;line-height:1.55;margin-bottom:14px;display:none}
+.feedback.show{display:block}
+.feedback-ok{background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7}
+.feedback-err{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
+.btn-row{display:flex;justify-content:flex-end}
+.btn{padding:9px 22px;border-radius:9px;font-size:13.5px;font-weight:500;cursor:pointer;border:none;background:#1A3C5E;color:#fff;transition:background .15s}
+.btn:hover{background:#2F7FC1}
+.result-box{text-align:center;padding:2rem 1rem;display:none}
+.result-box.show{display:block}
+.score-ring{width:100px;height:100px;border-radius:50%;background:#EBF5FF;border:4px solid #2F7FC1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px}
+.score-num{font-size:28px;font-weight:700;color:#1A3C5E;line-height:1}
+.score-sub{font-size:11px;color:#64748B}
+.score-label{font-size:13px;color:#64748B;margin-bottom:8px}
+.score-msg{font-size:14px;color:#1A1A2E;margin-bottom:20px;line-height:1.5}
+.restart-btn{padding:10px 28px;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:#1A3C5E;color:#fff}
+.restart-btn:hover{background:#2F7FC1}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="logo"><span>CPC</span></div>
+    <div class="header-text">
+      <h1>Mini Prova — CPC 47</h1>
+      <p>Itens 01 a 21 · 5 questões de múltipla escolha</p>
+    </div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div id="quiz-body"></div>
+  <div class="result-box" id="result-box">
+    <div class="score-ring">
+      <div class="score-num" id="score-num"></div>
+      <div class="score-sub">de 5</div>
+    </div>
+    <div class="score-label">questões corretas</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="restart-btn" onclick="restart()">Refazer questionário</button>
+  </div>
+</div>
+
+<script>
+const QS=[
+  {nivel:"FÁCIL",badge:"badge-easy",
+   pergunta:"Uma empresa entrega um software ao cliente e emite a nota fiscal. O contrato prevê pagamento em 30 dias. Quando a receita deve ser reconhecida?",
+   opcoes:["Somente quando o pagamento for recebido em caixa","No momento em que o contrato for assinado pelas partes","Quando o software for entregue e o controle transferido ao cliente","Apenas ao final do prazo de garantia do produto"],
+   gabarito:2,
+   explicacao:"A receita é reconhecida quando o controle do bem ou serviço é transferido ao cliente — não quando o dinheiro entra em caixa. A entrega do software marca essa transferência; o prazo de pagamento é irrelevante para o momento do reconhecimento."},
+  {nivel:"FÁCIL",badge:"badge-easy",
+   pergunta:"Uma empresa fecha três negócios: aluga equipamentos para um cliente, vende consultoria para outro e vende mercadorias para um terceiro. Sobre qual desses contratos a norma de receita com clientes NÃO se aplica?",
+   opcoes:["Venda de mercadorias","Prestação de serviços de consultoria","Aluguel de equipamentos","Todos os três estão sujeitos à mesma norma"],
+   gabarito:2,
+   explicacao:"Contratos de arrendamento (aluguel de equipamentos) são tratados por outra norma específica e ficam fora do alcance da norma de receita com clientes. Venda de mercadorias e serviços de consultoria são contratos típicos com clientes e se enquadram normalmente."},
+  {nivel:"MÉDIO",badge:"badge-med",
+   pergunta:"Uma empresa recebe R$ 120 mil antecipados de um cliente com histórico grave de inadimplência. Há dúvida real sobre a capacidade de ele honrar o contrato. Como esse valor deve ser registrado?",
+   opcoes:["Como receita imediata, pois o dinheiro já entrou no caixa","Como ativo de contrato, até que os serviços sejam prestados","Como passivo, pois ainda não há contrato válido reconhecível","Como patrimônio líquido, até o cumprimento das obrigações"],
+   gabarito:2,
+   explicacao:"Para reconhecer um contrato — e, portanto, receita — é preciso que seja provável o recebimento da contraprestação. Com histórico grave de inadimplência esse critério não está atendido, então o valor recebido fica registrado como passivo: representa uma obrigação de devolver ou entregar algo, não uma receita ganha."},
+  {nivel:"MÉDIO",badge:"badge-med",
+   pergunta:"Na mesma semana, uma empresa de tecnologia assina com o mesmo cliente um contrato de licença de software e outro de implementação. O desconto dado na licença só faz sentido porque a implementação também foi contratada. Como tratar esses contratos?",
+   opcoes:["Sempre separados — cada contrato tem objeto e nota fiscal distintos","Combinados como um único contrato, pois os preços são economicamente interdependentes","Combinados apenas se estiverem no mesmo documento físico","O de maior valor é tratado separadamente; o menor segue junto"],
+   gabarito:1,
+   explicacao:"Quando o preço de um contrato depende economicamente do outro, os dois devem ser tratados como um único — independente de estarem em documentos separados ou terem objetos distintos. O objetivo é evitar que a fragmentação artificial de contratos distorça o reconhecimento de receita."},
+  {nivel:"DIFÍCIL",badge:"badge-hard",
+   pergunta:"Uma construtora tem contrato de 10 andares em execução (50% concluído). O cliente pede acrescentar 4 andares ao mesmo preço de mercado. Os andares novos usam o mesmo canteiro, projeto estrutural e equipe. Como tratar esse aditivo?",
+   opcoes:["Novo contrato separado, pois o preço adicional está alinhado ao valor de mercado","Novo contrato separado, pois os andares adicionais são fisicamente distintos dos originais","Continuação do contrato existente com ajuste prospectivo — sem reapresentar períodos anteriores","Continuação do contrato existente com ajuste retroativo em todos os períodos já reportados"],
+   gabarito:2,
+   explicacao:"Mesmo com preço de mercado justo, os andares adicionais usam o mesmo canteiro, projeto e equipe da obra original — são altamente interdependentes com o escopo já contratado, logo não são serviços distintos. O aditivo entra como continuação do contrato: recalcula-se a margem total a partir da data do aditivo, sem mexer nos períodos já encerrados."}
+];
+
+let cur=0,score=0,answered=false;
+const L=["A","B","C","D"];
+
+function render(){
+  if(cur>=QS.length){showResult();return}
+  answered=false;
+  const q=QS[cur];
+  document.getElementById("prog").style.width=((cur/QS.length)*100)+"%";
+  document.getElementById("quiz-body").innerHTML=`
+    <div class="status">
+      <span class="badge ${q.badge}">${q.nivel}</span>
+      <span class="q-num">Questão ${cur+1} de ${QS.length}</span>
+    </div>
+    <div class="q-title">${q.pergunta}</div>
+    <div class="opts">${q.opcoes.map((o,i)=>`<div class="opt" id="opt${i}" onclick="pick(${i})"><div class="opt-letter">${L[i]}</div><div class="opt-text">${o}</div></div>`).join("")}</div>
+    <div class="feedback" id="feedback"></div>
+    <div class="btn-row"><button class="btn" id="nb" onclick="next()" style="display:none">${cur===QS.length-1?"Ver resultado":"Próxima"}</button></div>`;
+}
+
+function pick(i){
+  if(answered)return;
+  answered=true;
+  const q=QS[cur];
+  document.querySelectorAll(".opt").forEach(e=>e.classList.add("disabled"));
+  const fb=document.getElementById("feedback");
+  if(i===q.gabarito){score++;document.getElementById("opt"+i).classList.add("correct");fb.className="feedback show feedback-ok";fb.innerHTML="<strong>Correto!</strong> "+q.explicacao}
+  else{document.getElementById("opt"+i).classList.add("wrong");document.getElementById("opt"+q.gabarito).classList.add("reveal-correct");fb.className="feedback show feedback-err";fb.innerHTML="<strong>Incorreto.</strong> "+q.explicacao}
+  document.getElementById("nb").style.display="inline-block";
+}
+
+function next(){cur++;render()}
+
+function showResult(){
+  document.getElementById("prog").style.width="100%";
+  document.getElementById("quiz-body").innerHTML="";
+  document.getElementById("result-box").classList.add("show");
+  document.getElementById("score-num").textContent=score;
+  const msgs=["Continue estudando — revise os conceitos e tente novamente!","Bom começo! Revise os tópicos em que errou e refaça.","Bom desempenho! Você domina a maior parte da norma.","Muito bom! Apenas um detalhe escapou.","Excelente! Domínio completo dos itens 01 a 21 do CPC 47."];
+  document.getElementById("score-msg").textContent=msgs[score];
+}
+
+function restart(){score=0;cur=0;document.getElementById("result-box").classList.remove("show");render()}
+render();
+</script>
+</body>
+</html>
